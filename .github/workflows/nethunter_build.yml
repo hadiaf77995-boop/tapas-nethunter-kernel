@@ -468,6 +468,27 @@ jobs:
           echo "CONFIG_KERNEL_LZ4=y" >> "$CONFIG_FILE"
           echo "ZRAM_DEF_COMP_LZ4=y" >> "$CONFIG_FILE"
 
+
+          # تفعيل نظام الواي فاي الأساسي ووضع المراقبة (Monitor Mode)
+          echo "CONFIG_CFG80211=y" >> "$CONFIG_FILE"
+          echo "CONFIG_CFG80211_WEXT=y" >> "$CONFIG_FILE"
+          echo "CONFIG_MAC80211=y" >> "$CONFIG_FILE"
+          echo "CONFIG_MAC80211_MESH=y" >> "$CONFIG_FILE"
+
+          # تفعيل تعريف قطعة MediaTek MT76x2U مدمجة داخل النواة
+          echo "CONFIG_MT76_CORE=y" >> "$CONFIG_FILE"
+          echo "CONFIG_MT76_USB=y" >> "$CONFIG_FILE"
+          echo "CONFIG_MT76x02_LIB=y" >> "$CONFIG_FILE"
+          echo "CONFIG_MT76x02_USB=y" >> "$CONFIG_FILE"
+          echo "CONFIG_MT76x2_COMMON=y" >> "$CONFIG_FILE"
+          echo "CONFIG_MT76x2U=y" >> "$CONFIG_FILE"
+
+          # منع فشل البناء بسبب تغير التوقيع البرمجي (Symbol CRC)
+          sed -i '/CONFIG_MODVERSIONS/d' "$CONFIG_FILE"
+          sed -i '/CONFIG_TRIM_UNUSED_KSYMS/d' "$CONFIG_FILE"
+          echo "# CONFIG_MODVERSIONS is not set" >> "$CONFIG_FILE"
+          echo "# CONFIG_TRIM_UNUSED_KSYMS is not set" >> "$CONFIG_FILE"
+
           # Script sign patch
           curl -L -o sign.patch "https://raw.githubusercontent.com/yougotme101/kernel_patches/main/0001-scripts-sign-builds.patch"
           patch -p1 < sign.patch || echo "Warning: Strings patch failed"
