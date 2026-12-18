@@ -467,28 +467,6 @@ jobs:
           echo "CONFIG_CRYPTO_LZ4=y" >> "$CONFIG_FILE"
           echo "CONFIG_KERNEL_LZ4=y" >> "$CONFIG_FILE"
           echo "ZRAM_DEF_COMP_LZ4=y" >> "$CONFIG_FILE"
-
-
-          # تفعيل نظام الواي فاي الأساسي ووضع المراقبة (Monitor Mode)
-          echo "CONFIG_CFG80211=y" >> "$CONFIG_FILE"
-          echo "CONFIG_CFG80211_WEXT=y" >> "$CONFIG_FILE"
-          echo "CONFIG_MAC80211=y" >> "$CONFIG_FILE"
-          echo "CONFIG_MAC80211_MESH=y" >> "$CONFIG_FILE"
-
-          # تفعيل تعريف قطعة MediaTek MT76x2U مدمجة داخل النواة
-          echo "CONFIG_MT76_CORE=y" >> "$CONFIG_FILE"
-          echo "CONFIG_MT76_USB=y" >> "$CONFIG_FILE"
-          echo "CONFIG_MT76x02_LIB=y" >> "$CONFIG_FILE"
-          echo "CONFIG_MT76x02_USB=y" >> "$CONFIG_FILE"
-          echo "CONFIG_MT76x2_COMMON=y" >> "$CONFIG_FILE"
-          echo "CONFIG_MT76x2U=y" >> "$CONFIG_FILE"
-
-          # منع فشل البناء بسبب تغير التوقيع البرمجي (Symbol CRC)
-          sed -i '/CONFIG_MODVERSIONS/d' "$CONFIG_FILE"
-          sed -i '/CONFIG_TRIM_UNUSED_KSYMS/d' "$CONFIG_FILE"
-          echo "# CONFIG_MODVERSIONS is not set" >> "$CONFIG_FILE"
-          echo "# CONFIG_TRIM_UNUSED_KSYMS is not set" >> "$CONFIG_FILE"
-
           # Script sign patch
           curl -L -o sign.patch "https://raw.githubusercontent.com/yougotme101/kernel_patches/main/0001-scripts-sign-builds.patch"
           patch -p1 < sign.patch || echo "Warning: Strings patch failed"
@@ -1013,7 +991,12 @@ jobs:
           CONFIG_FILE="arch/arm64/configs/${{ env.DEFCONFIG_NAME }}"
           echo "⚙️ Appending Kali NetHunter KMI-safe options to $CONFIG_FILE..."
           cat >> "$CONFIG_FILE" << 'NHEOF'
+          
+          # تعطيل فحص التوقيع البرمجي لمنع فشل البناء عند إضافة تعريفات جديدة
+          sed -i '/CONFIG_MODVERSIONS/d' "$CONFIG_FILE"
+          sed -i '/CONFIG_TRIM_UNUSED_KSYMS/d' "$CONFIG_FILE"
           # === Kali NetHunter: Bluetooth ===
+          CONFIG_BT_HCIVHCI=y
           CONFIG_BT_HCIVHCI=y
           CONFIG_BT_HCIBTUSB=y
           CONFIG_BT_HCIBTUSB_AUTOSUSPEND=y
@@ -1037,10 +1020,14 @@ jobs:
           CONFIG_USB_CONFIGFS_F_ECM=y
           CONFIG_USB_CONFIGFS_F_NCM=y
 
-          # === Kali NetHunter: External USB Wi-Fi (nl80211 / mac80211) ===
+          # === Kali NetHunter: Core Wireless Stack (Required!) ===
+          CONFIG_CFG80211=y
+          CONFIG_CFG80211_WEXT=y
           CONFIG_MAC80211=y
           CONFIG_MAC80211_MESH=y
           CONFIG_MAC80211_LEDS=y
+
+          # === Kali NetHunter: External USB Wi-Fi Drivers ===
           CONFIG_WLAN=y
           CONFIG_WLAN_VENDOR_ATH=y
           CONFIG_ATH_COMMON=y
@@ -1065,6 +1052,7 @@ jobs:
           CONFIG_MT76x02_LIB=y
           CONFIG_MT76x02_USB=y
           CONFIG_MT76x0U=y
+          CONFIG_MT76x2_COMMON=y
           CONFIG_MT76x2U=y
 
           # === Kali NetHunter: SDR, USB Serial, Ethernet, CAN, FS ===
